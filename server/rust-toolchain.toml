@@ -1,0 +1,11 @@
+# Pin the compiler so builds don't drift with the floating `rust:1` image or a
+# local `stable`. sqlx-postgres 0.7.4 (Cargo.lock) stops compiling on newer
+# rustc releases (never-type fallback change, E0277 in sqlx-postgres copy.rs);
+# 1.98.0 is the last release it is known to build on. Bump this deliberately,
+# together with a sqlx upgrade.
+[toolchain]
+channel = "1.98.0"
+# CI runs `cargo fmt --check` and `cargo clippy`; rustup installs these for the
+# pinned toolchain too.
+components = ["rustfmt", "clippy"]
+profile = "minimal"

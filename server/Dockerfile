@@ -7,8 +7,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         pkg-config \
         libssl-dev \
     && rm -rf /var/lib/apt/lists/*
-RUN cargo install cargo-chef --locked
 WORKDIR /app
+# The compiler version comes from rust-toolchain.toml, not the image tag (the
+# `rust:1` image only supplies rustup). Install it here, before anything
+# compiles: the builder stage runs `cargo chef cook` before `COPY . .`, so the
+# file has to be present in this shared base for every stage to use the pin.
+COPY rust-toolchain.toml .
+RUN rustup toolchain install && rustc --version
+RUN cargo install cargo-chef --locked
 
 # ── Stage 2: planner ──────────────────────────────────────────────────────────
 FROM chef AS planner
